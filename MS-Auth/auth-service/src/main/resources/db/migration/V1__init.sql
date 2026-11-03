@@ -7,7 +7,7 @@ CREATE TABLE users (
 );
 
 -- Unicité garantie par la base, sans tenir compte des majuscules
---test de changement de fichier !!!
+
 CREATE UNIQUE INDEX uq_users_email ON users (lower(email));
 
 CREATE TABLE roles (
