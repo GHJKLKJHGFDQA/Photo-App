@@ -17,6 +17,11 @@ public record RegisterRequest(
                 message = "must be in international format, e.g. +212612345678")
         String phone
 ) {
+    public RegisterRequest {
+        email = email == null ? null : email.trim();
+        phone = phone == null ? null : phone.trim();
+    }
+
     @Override
     public String toString() {
         return "RegisterRequest[email=" + email + ", password=***, phone=" + phone + "]";
