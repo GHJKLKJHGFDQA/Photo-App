@@ -1,4 +1,4 @@
-package com.photoApp.auth_service;
+package com.photoApp.auth_service.security;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
