@@ -1,11 +1,10 @@
 package com.photoApp.auth_service.controller;
 
 import com.photoApp.auth_service.dto.LoginRequest;
-import com.photoApp.auth_service.dto.LoginResponse;
+import com.photoApp.auth_service.dto.TokenResponse;
 import com.photoApp.auth_service.dto.RegisterRequest;
 import com.photoApp.auth_service.dto.RegisterResponse;
 import com.photoApp.auth_service.entity.User;
-import com.photoApp.auth_service.security.AuthUserDetails;
 import com.photoApp.auth_service.service.AuthService;
 import com.photoApp.auth_service.service.UserService;
 import jakarta.validation.Valid;
@@ -35,9 +34,8 @@ public class AuthController {
                 .body(new RegisterResponse(user.getId(), user.getEmail()));
     }
 
-    @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-        AuthUserDetails user = authService.login(request.email(), request.password());
-        return new LoginResponse(user.id(), user.email(), user.roles().stream().sorted().toList());
+       @PostMapping("/login")
+    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request.email(), request.password());
     }
 }
