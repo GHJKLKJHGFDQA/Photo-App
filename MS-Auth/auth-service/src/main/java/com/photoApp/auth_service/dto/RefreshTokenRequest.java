@@ -3,14 +3,14 @@ package com.photoApp.auth_service.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record RefreshRequest(@NotBlank @Size(max = 200) String refreshToken) {
+public record RefreshTokenRequest(@NotBlank @Size(max = 200) String refreshToken) {
 
-    public RefreshRequest {
+    public RefreshTokenRequest {
         refreshToken = refreshToken == null ? null : refreshToken.trim();
     }
 
     @Override
     public String toString() {
-        return "RefreshRequest[refreshToken=***]";
+        return "RefreshTokenRequest[refreshToken=***]";
     }
 }

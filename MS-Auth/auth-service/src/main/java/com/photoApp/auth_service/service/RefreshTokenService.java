@@ -68,8 +68,14 @@ public class RefreshTokenService {
         return repository.findByTokenHashForUpdate(hash(rawToken));
     }
 
+        @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<RefreshToken> findByRawToken(String rawToken) {
+        return repository.findByTokenHash(hash(rawToken));
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public int revokeFamily(UUID familyId) {
+        repository.lockFamily(familyId);
         return repository.revokeFamily(familyId);
     }
 }

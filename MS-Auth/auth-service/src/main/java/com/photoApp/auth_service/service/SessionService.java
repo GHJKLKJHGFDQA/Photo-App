@@ -67,4 +67,12 @@ public class SessionService {
 
         return Optional.of(TokenResponse.bearer(access.value(), next.value(), access.expiresInSeconds()));
     }
+        @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.findByRawToken(rawRefreshToken).ifPresent(token -> {
+            int revoked = refreshTokenService.revokeFamily(token.getFamilyId());
+            log.info("Session logged out: userId={} familyId={} revokedTokens={}",
+                    token.getUserId(), token.getFamilyId(), revoked);
+        });
+    }
 }

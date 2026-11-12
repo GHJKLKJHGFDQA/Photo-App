@@ -1,7 +1,7 @@
 package com.photoApp.auth_service.controller;
 
 import com.photoApp.auth_service.dto.LoginRequest;
-import com.photoApp.auth_service.dto.RefreshRequest;
+import com.photoApp.auth_service.dto.RefreshTokenRequest;
 import com.photoApp.auth_service.dto.TokenResponse;
 import com.photoApp.auth_service.dto.RegisterRequest;
 import com.photoApp.auth_service.dto.RegisterResponse;
@@ -40,7 +40,12 @@ public class AuthController {
         return authService.login(request.email(), request.password());
     }
     @PostMapping("/refresh")
-    public TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+    public TokenResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return authService.refresh(request.refreshToken());
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 }

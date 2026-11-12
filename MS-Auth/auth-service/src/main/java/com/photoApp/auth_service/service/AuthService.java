@@ -44,4 +44,7 @@ public class AuthService {
         return sessionService.rotate(rawRefreshToken)
                 .orElseThrow(InvalidRefreshTokenException::new);
     }
+    public void logout(String rawRefreshToken) {
+        sessionService.logout(rawRefreshToken);
+    }
 }

@@ -31,7 +31,8 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 @Configuration
 public class SecurityConfig {
-    private static final String[] PUBLIC_POST_PATHS = {"/auth/register", "/auth/login", "/auth/refresh"};
+        private static final String[] PUBLIC_POST_PATHS =
+            {"/auth/register", "/auth/login", "/auth/refresh", "/auth/logout"};
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -92,7 +93,7 @@ public class SecurityConfig {
                 .accessDeniedHandler(deniedHandler));
         return http.build();
     }
-    
+
         @Bean
     public BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
