@@ -10,7 +10,7 @@ import org.springframework.test.context.TestPropertySource;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-@TestPropertySource(properties = "DB_PASSWORD=unused-in-tests")
+@TestPropertySource(properties = {"DB_PASSWORD=unused-in-tests", "app.purge.cron=-"})
 public abstract class AbstractIntegrationTest {
 
     @DynamicPropertySource
