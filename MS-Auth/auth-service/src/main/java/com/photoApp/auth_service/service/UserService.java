@@ -1,16 +1,21 @@
 package com.photoApp.auth_service.service;
 
+import com.photoApp.auth_service.dto.UserProfileResponse;
 import com.photoApp.auth_service.entity.Role;
 import com.photoApp.auth_service.entity.User;
 import com.photoApp.auth_service.exception.EmailAlreadyUsedException;
+import com.photoApp.auth_service.exception.SessionNoLongerValidException;
 import com.photoApp.auth_service.repository.RoleRepository;
 import com.photoApp.auth_service.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -46,5 +51,14 @@ public class UserService {
         } catch (DataIntegrityViolationException e) {
             throw new EmailAlreadyUsedException();
         }
+    }
+        @Transactional(readOnly = true)
+    public UserProfileResponse profile(UUID userId) {
+        User user = userRepository.findById(userId)
+                .filter(User::isEnabled)
+                .orElseThrow(SessionNoLongerValidException::new);
+
+        List<String> roles = user.getRoles().stream().map(Role::getName).sorted().toList();
+        return new UserProfileResponse(user.getId(), user.getEmail(), user.getPhone(), roles, user.getCreatedAt());
     }
 }

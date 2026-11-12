@@ -1,6 +1,8 @@
 package com.photoApp.auth_service.exception;
 
 import com.photoApp.auth_service.dto.ApiError;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -40,5 +42,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiError.of(401, "Unauthorized", "Invalid credentials"));
+    }
+        @ExceptionHandler(SessionNoLongerValidException.class)
+    public ResponseEntity<ApiError> handleSessionNoLongerValid(SessionNoLongerValidException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
+                .body(ApiError.of(401, "Unauthorized", "Authentication required"));
     }
 }
