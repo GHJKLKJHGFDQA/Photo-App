@@ -199,6 +199,49 @@ class RefreshIntegrationTest extends AbstractIntegrationTest {
         pool.shutdown();
 
         assertThat(succes).isEqualTo(1);
-        assertThat(compter("SELECT count(*) FROM refresh_tokens")).isEqualTo(2L);
+                assertThat(compter("SELECT count(*) FROM refresh_tokens WHERE NOT revoked")).isZero();
+    }
+        @Test
+    void le_rejeu_d_un_ancien_token_revoque_toute_la_famille_y_compris_le_token_vole() throws Exception {
+        String r1 = connecter().refreshToken();
+        String r2 = JsonPath.read(corps(refresh(r1).andExpect(status().isOk())), "$.refreshToken");
+
+        refresh(r1).andExpect(status().isUnauthorized());
+
+        assertThat(compter("SELECT count(*) FROM refresh_tokens WHERE NOT revoked")).isZero();
+        refresh(r2).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void la_reponse_a_un_rejeu_est_identique_a_celle_d_un_token_inconnu() throws Exception {
+        String r1 = connecter().refreshToken();
+        refresh(r1).andExpect(status().isOk());
+
+        String rejeu = corps(refresh(r1).andExpect(status().isUnauthorized()));
+        String inconnu = corps(refresh("A".repeat(43)).andExpect(status().isUnauthorized()));
+
+        assertThat(rejeu).contains("Invalid refresh token");
+        assertThat(rejeu).isEqualTo(inconnu);
+    }
+
+    @Test
+    void un_rejeu_ne_touche_pas_aux_autres_sessions_de_l_utilisateur() throws Exception {
+        String sessionA = connecter().refreshToken();
+        String sessionB = connecter().refreshToken();
+
+        refresh(sessionA).andExpect(status().isOk());
+        refresh(sessionA).andExpect(status().isUnauthorized());
+
+        assertThat(compter("SELECT count(*) FROM refresh_tokens WHERE NOT revoked")).isEqualTo(1L);
+        refresh(sessionB).andExpect(status().isOk());
+    }
+
+    @Test
+    void un_token_inconnu_ne_revoque_rien() throws Exception {
+        connecter();
+
+        refresh("B".repeat(43)).andExpect(status().isUnauthorized());
+
+        assertThat(compter("SELECT count(*) FROM refresh_tokens WHERE revoked")).isZero();
     }
 }

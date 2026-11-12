@@ -59,4 +59,7 @@ public class RefreshToken {
     public boolean isUsed() { return used; }
     public boolean isRevoked() { return revoked; }
     public Instant getCreatedAt() { return createdAt; }
+    public void markUsed() {
+        this.used = true;
+    }
 }
