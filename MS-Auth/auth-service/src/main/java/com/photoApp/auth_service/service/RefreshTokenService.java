@@ -1,9 +1,11 @@
 package com.photoApp.auth_service.service;
 
 import com.photoApp.auth_service.entity.RefreshToken;
+import com.photoApp.auth_service.exception.InvalidRefreshTokenException;
 import com.photoApp.auth_service.repository.RefreshTokenRepository;
 import com.photoApp.auth_service.security.JwtProperties;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -29,10 +31,10 @@ public class RefreshTokenService {
     }
 
     public IssuedRefreshToken issueForNewSession(UUID userId) {
-        return issue(userId, UUID.randomUUID());
+        return issueInFamily(userId, UUID.randomUUID());
     }
 
-    private IssuedRefreshToken issue(UUID userId, UUID familyId) {
+    public IssuedRefreshToken issueInFamily(UUID userId, UUID familyId) {
         byte[] bytes = new byte[TOKEN_BYTES];
         RANDOM.nextBytes(bytes);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -58,5 +60,15 @@ public class RefreshTokenService {
         public String toString() {
             return "IssuedRefreshToken[value=***, expiresInSeconds=" + expiresInSeconds + "]";
         }
+    }
+        @Transactional
+    public RefreshToken consume(String rawToken) {
+        RefreshToken token = repository.findByTokenHash(hash(rawToken))
+                .orElseThrow(InvalidRefreshTokenException::new);
+
+        if (repository.markAsUsed(token.getId(), Instant.now()) != 1) {
+            throw new InvalidRefreshTokenException();
+        }
+        return token;
     }
 }

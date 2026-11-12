@@ -2,6 +2,9 @@ package com.photoApp.auth_service.security;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.RSAKey;
+
+import java.util.Set;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,13 +23,15 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
 @Configuration
 public class SecurityConfig {
-
+    private static final String[] PUBLIC_POST_PATHS = {"/auth/register", "/auth/login", "/auth/refresh"};
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -61,9 +66,10 @@ public class SecurityConfig {
         return converter;
     }
 
-    @Bean
+        @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
-                                           JwtAuthenticationConverter jwtConverter) throws Exception {
+                                           JwtAuthenticationConverter jwtConverter,
+                                           BearerTokenResolver bearerTokenResolver) throws Exception {
         AuthenticationEntryPoint entryPoint = new JsonAuthenticationEntryPoint();
         AccessDeniedHandler deniedHandler = new JsonAccessDeniedHandler();
 
@@ -71,12 +77,13 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
                 .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth
+                .bearerTokenResolver(bearerTokenResolver)
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
                 .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler(deniedHandler))
@@ -84,5 +91,19 @@ public class SecurityConfig {
                 .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler(deniedHandler));
         return http.build();
+    }
+    
+        @Bean
+    public BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
+        Set<String> publicPaths = Set.of(PUBLIC_POST_PATHS);
+
+        return request -> {
+            if (HttpMethod.POST.matches(request.getMethod())
+                    && publicPaths.contains(request.getRequestURI())) {
+                return null;
+            }
+            return standard.resolve(request);
+        };
     }
 }
