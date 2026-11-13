@@ -1,5 +1,8 @@
 package com.photoApp.auth_service.service;
 
+import com.photoApp.auth_service.dto.AdminUserResponse;
+import com.photoApp.auth_service.dto.PageResponse;
+import com.photoApp.auth_service.dto.UserListQuery;
 import com.photoApp.auth_service.dto.UserProfileResponse;
 import com.photoApp.auth_service.entity.Role;
 import com.photoApp.auth_service.entity.User;
@@ -10,6 +13,9 @@ import com.photoApp.auth_service.repository.UserRepository;
 import com.photoApp.auth_service.security.AuthUserDetails;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -67,5 +73,16 @@ public class UserService {
         @Transactional(readOnly = true)
     public Optional<AuthUserDetails> findActiveUser(UUID userId) {
         return userRepository.findById(userId).filter(User::isEnabled).map(AuthUserDetails::from);
+    }
+        @Transactional(readOnly = true)
+    public PageResponse<AdminUserResponse> listUsers(UserListQuery query) {
+        Sort sort = Sort.by(Sort.Direction.fromString(query.direction()), query.sortBy())
+                .and(Sort.by(Sort.Direction.ASC, "id"));
+
+        Page<User> page = userRepository.findAll(PageRequest.of(query.page(), query.size(), sort));
+
+        return new PageResponse<>(
+                page.getContent().stream().map(AdminUserResponse::from).toList(),
+                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
 }

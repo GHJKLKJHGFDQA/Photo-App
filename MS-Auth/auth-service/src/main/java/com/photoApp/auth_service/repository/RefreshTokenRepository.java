@@ -32,4 +32,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     List<RefreshToken> lockFamily(@Param("familyId") UUID familyId);
     @Query("SELECT t.id FROM RefreshToken t WHERE t.expiresAt < :threshold ORDER BY t.expiresAt")
     List<UUID> findExpiredIds(@Param("threshold") Instant threshold, PageRequest pageable);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM RefreshToken t WHERE t.userId = :userId ORDER BY t.id")
+    List<RefreshToken> lockByUserId(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE RefreshToken t SET t.revoked = true WHERE t.userId = :userId AND t.revoked = false")
+    int revokeAllForUser(@Param("userId") UUID userId);
 }

@@ -58,6 +58,16 @@ public class User {
     public void addRole(Role role) {
         this.roles.add(role);
     }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public boolean hasRole(String roleName) {
+        return roles.stream().anyMatch(role -> roleName.equals(role.getName()));
+    }
+
+    public void replaceRoles(Set<Role> newRoles) {
+        this.roles.clear();
+        this.roles.addAll(newRoles);
+    }
 
     public UUID getId() { return id; }
     public String getEmail() { return email; }
